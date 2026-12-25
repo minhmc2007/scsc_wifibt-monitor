@@ -26,4 +26,15 @@ make
 
 `test` starts monitor mode, captures frames, then restores managed mode and checks data.
 
+## Q&A
+
+**Can I hack Wi-Fi using my phone?**
+Yes, but please don't do that.
+
+**Is this a virus?**
+Go read the source code yourself, ok?
+
+**Is this safe?**
+No kernel panic was found in my tests. Use at your own risk.
+
 More info: [docs/usage.md](docs/usage.md), [docs/build.md](docs/build.md), [docs/technical.md](docs/technical.md).
