@@ -1,0 +1,6 @@
+scscmon
+*.o
+*.ko
+module.lds
+kheaders/
+
