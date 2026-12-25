@@ -12,7 +12,9 @@ Sequence:
 4. Set channel with `iw dev wlan0 set channel 132`. This calls `slsi_set_monitor_channel()` and sends `MLME_CONFIGURE_MONITOR_MODE_REQ`.
 5. Read raw frames on `wlan0` with an `AF_PACKET` socket.
 
-Verified capture on SM-A556E: 47 frames in 3 seconds, 40 with radiotap headers.
+`scscmon` counts radiotap records only when `rtlen >= 8` and `rtlen < frame length`, and counts beacons when the first 802.11 byte is `0x80`. Header-only radiotap records (`rtlen == frame length`) are not real 802.11 frames.
+
+Verified capture on SM-A556E (firmware `A556EXXUIEZJ1`): `frames=3 radiotap=0 beacons=0` in 3 seconds on channel 132.
 
 `scscmon` runs these steps and reads frames with an `AF_PACKET` socket in the same process.
 
@@ -41,7 +43,7 @@ Verified final state: `wlan0` managed, connected to the original SSID, data sock
 
 ## Helper implementation
 
-The helper uses a kprobe on `slsi_start_monitor_mode`. At init it resolves the runtime address of `monitor_vif_num` by reading the relocated `ADRP`/`LDR` pair at `slsi_start_monitor_mode+0xf8` in the loaded `scsc_wlan` module:
+The helper uses a kprobe on `slsi_start_monitor_mode`. At init it resolves the runtime address of `monitor_vif_num` by reading the relocated `ADRP`/`LDR` pair at `slsi_start_monitor_mode+0xf8` in the loaded `scsc_wlan` module. The `+0xf8` offset is tied to firmware `A556EXXUIEZJ1` (`scsc_wlan.ko` from that build); other builds may need a new offset.
 
 - `ADRP X8, page`
 - `LDR W8, [X8, offset]` (32-bit LDR: offset is `imm12 << 2`)

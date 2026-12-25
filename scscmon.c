@@ -586,17 +586,18 @@ fail:
 }
 
 static int capture_frames(const char *iface, int seconds, unsigned long *frames,
-			  unsigned long *radiotap)
+			  unsigned long *radiotap, unsigned long *beacons)
 {
 	int fd, ifindex;
 	struct sockaddr_ll sll;
 	struct pollfd pfd;
 	char *buf;
 	struct timespec start, now;
-	unsigned long f = 0, r = 0;
+	unsigned long f = 0, r = 0, b = 0;
 
 	*frames = 0;
 	*radiotap = 0;
+	*beacons = 0;
 	ifindex = (int)if_nametoindex(iface);
 	if (!ifindex) {
 		fprintf(stderr, "error: if_nametoindex(%s) failed\n", iface);
@@ -646,14 +647,18 @@ static int capture_frames(const char *iface, int seconds, unsigned long *frames,
 			unsigned int rtlen = (unsigned char)buf[2] |
 					     ((unsigned int)(unsigned char)buf[3] << 8);
 
-			if (rtlen > 0 && rtlen <= (unsigned int)n)
+			if (rtlen >= 8 && rtlen < (unsigned int)n) {
 				r++;
+				if ((unsigned char)buf[rtlen] == 0x80)
+					b++;
+			}
 		}
 	}
 	free(buf);
 	close(fd);
 	*frames = f;
 	*radiotap = r;
+	*beacons = b;
 	return 0;
 }
 
@@ -749,7 +754,7 @@ int main(int argc, char **argv)
 	}
 	if (strcmp(cmd, "test") == 0) {
 		struct mon_state st;
-		unsigned long frames = 0, radiotap = 0;
+		unsigned long frames = 0, radiotap = 0, beacons = 0;
 		int rc = 0;
 
 		if (argc >= 3)
@@ -769,10 +774,12 @@ int main(int argc, char **argv)
 		signal(SIGHUP, on_signal);
 		if (monitor_start(iface, channel, &st) != 0)
 			return 1;
-		if (!g_signal && capture_frames(iface, seconds, &frames, &radiotap) != 0)
+		if (!g_signal &&
+		    capture_frames(iface, seconds, &frames, &radiotap, &beacons) != 0)
 			rc = -1;
 		if (!g_signal)
-			printf("capture: frames=%lu radiotap=%lu\n", frames, radiotap);
+			printf("capture: frames=%lu radiotap=%lu beacons=%lu\n",
+			       frames, radiotap, beacons);
 		if (restore_state(&st, 1) != 0)
 			rc = -1;
 		print_check(st.iface);

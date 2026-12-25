@@ -26,7 +26,7 @@ Pauses Wi-Fi daemons, loads `mon_helper.ko`, sets the interface to `monitor`, br
 ./scscmon test [iface] [channel] [seconds]
 ```
 
-One-shot command. It starts monitor mode, counts raw frames with radiotap headers, restores managed mode, unloads the helper, resumes Wi-Fi, and waits until a TCP connection bound to the interface works. Restore also runs if startup fails.
+One-shot command. It starts monitor mode, counts frames with radiotap headers and beacons, restores managed mode, unloads the helper, resumes Wi-Fi, and waits until a TCP connection bound to the interface works. Restore also runs if startup fails.
 
 ## Stop
 

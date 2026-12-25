@@ -8,7 +8,8 @@ CLANG ?= clang
 LD ?= aarch64-linux-gnu-ld
 READELF ?= aarch64-linux-gnu-readelf
 
-VERMAGIC := vermagic=6.1.162-android14-11 SMP preempt mod_unload modversions aarch64
+KVER ?= $(shell uname -r)
+VERMAGIC ?= vermagic=$(KVER) SMP preempt mod_unload modversions aarch64
 
 COMMON = -target aarch64-linux-gnu -nostdinc -std=gnu11 \
 	-D__KERNEL__ -DMODULE \

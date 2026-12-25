@@ -27,6 +27,6 @@ Clean:
 make clean
 ```
 
-The Makefile checks that the module vermagic matches the running kernel string. Pass `VERMAGIC=...` to override it.
+The Makefile checks vermagic against the running kernel version (`uname -r`) plus `SMP preempt mod_unload modversions aarch64`. Override `KVER=...` or `VERMAGIC=...` when building for another kernel.
 
 The module needs only the existing `scsc_wlan` symbols. Do not build or replace the stock driver.

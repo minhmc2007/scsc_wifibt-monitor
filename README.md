@@ -4,6 +4,10 @@ Monitor mode for the Samsung `scsc_wifibt` Wi-Fi on SM-A556E.
 
 `scscmon` is an airmon-ng style tool. `mon_helper.ko` sets `monitor_vif_num=1` during monitor start so the driver uses VIF1 only.
 
+Tested on firmware `A556EXXUIEZJ1` (`scsc-fw-release_10_2`, MX140). The helper offset `+0xf8` matches that build's `scsc_wlan.ko`; other builds may need a new offset.
+
+License: GPL-2.0. See [LICENSE](LICENSE).
+
 ## Build
 
 ```sh
